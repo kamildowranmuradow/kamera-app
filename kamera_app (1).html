@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pro Camera Multi-Brand</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f0f6ff;
+      color: #0b2545;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* 1-NJI SAHYPA: AK WE GÖK DIZAÝN */
+    #page1 {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      background: linear-gradient(160deg, #ffffff 0%, #e1efff 60%, #c8e1ff 100%);
+      padding: 16px 14px 20px 14px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0056b3;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #4a6b94;
+      margin-top: 3px;
+    }
+
+    .brand-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+      padding: 4px 2px 12px 2px;
+      flex: 1 1 auto;
+      min-height: 0;
+      align-content: start;
+    }
+
+    .brand-btn {
+      background: #ffffff;
+      border: 2px solid #cce0ff;
+      border-radius: 16px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 10px rgba(0, 86, 179, 0.08);
+    }
+
+    .brand-btn .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0b2545;
+      text-align: center;
+    }
+
+    .brand-btn .brand-sub {
+      font-size: 11px;
+      color: #5b7aa1;
+      margin-top: 3px;
+    }
+
+    .brand-btn.selected {
+      background: #0066ff;
+      border-color: #0047b3;
+      transform: scale(1.02);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.35);
+    }
+
+    .brand-btn.selected .brand-name,
+    .brand-btn.selected .brand-sub {
+      color: #ffffff;
+    }
+
+    .start-container {
+      flex-shrink: 0;
+      padding-top: 10px;
+      padding-bottom: env(safe-area-inset-bottom, 4px);
+    }
+
+    #startBtn {
+      width: 100%;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      background: #0066ff;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 102, 255, 0.35);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    #startBtn:disabled {
+      background: #a0bce0;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    #startBtn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* 2-NJI SAHYPA: HAKYKY KAMERA BÖLÜMI */
+    #page2 {
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      background: #000000;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cam-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+      color: #fff;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn.active {
+      background: #ffd60a;
+      color: #000;
+      border-color: #ffd60a;
+    }
+
+    .brand-badge {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      background: rgba(0, 102, 255, 0.8);
+      padding: 5px 10px;
+      border-radius: 12px;
+    }
+
+    .viewfinder {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #cameraVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+      transition: transform 0.15s ease-out, filter 0.2s ease;
+    }
+
+    .viewfinder.mode-3d #cameraVideo {
+      transform: perspective(800px) rotateX(4deg) scale(1.05);
+      box-shadow: 0 0 40px rgba(0, 150, 255, 0.5) inset;
+    }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 5;
+    }
+    .grid-overlay.show {
+      display: block;
+    }
+    .grid-line-h1, .grid-line-h2, .grid-line-v1, .grid-line-v2 {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .grid-line-h1 { top: 33.33%; left: 0; right: 0; height: 1px; }
+    .grid-line-h2 { top: 66.66%; left: 0; right: 0; height: 1px; }
+    .grid-line-v1 { left: 33.33%; top: 0; bottom: 0; width: 1px; }
+    .grid-line-v2 { left: 66.66%; top: 0; bottom: 0; width: 1px; }
+
+    #camFallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-align: center;
+      padding: 24px;
+      background: #111;
+      z-index: 15;
+    }
+    #camFallback button {
+      margin-top: 14px;
+      padding: 10px 20px;
+      background: #0066ff;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #recBadge {
+      display: none;
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 0, 0, 0.85);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 20;
+    }
+
+    .cam-bottom-panel {
+      flex-shrink: 0;
+      background: rgba(0, 0, 0, 0.9);
+      padding: 10px 0 calc(18px + env(safe-area-inset-bottom, 0px)) 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .zoom-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 16px;
+    }
+
+    .zoom-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .zoom-btn.active {
+      background: #ffd60a;
+      color: #000;
+      border-color: #ffd60a;
+      transform: scale(1.1);
+    }
+
+    .filter-scroll-container {
+      width: 100%;
+      overflow-x: auto;
+      padding: 4px 16px;
+      scrollbar-width: none;
+    }
+    .filter-scroll-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      width: max-content;
+    }
+
+    .filter-chip {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #f0f0f0;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .filter-chip.active {
+      background: #0066ff;
+      border-color: #66a3ff;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 102, 255, 0.6);
+    }
+
+    .mode-row {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .mode-btn {
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      padding-bottom: 4px;
+    }
+
+    .mode-btn.active {
+      color: #ffd60a;
+      border-bottom: 2px solid #ffd60a;
+    }
+
+    .shutter-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 24px;
+    }
+
+    .thumb-preview {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 2px solid rgba(255,255,255,0.4);
+      background: #222;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #888;
+    }
+    .thumb-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .shutter-outer {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .shutter-inner {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      transition: all 0.2s;
+    }
+
+    .shutter-outer.video-mode .shutter-inner {
+      background: #ff3b30;
+    }
+
+    .shutter-outer.recording .shutter-inner {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #ff3b30;
+    }
+
+    .switch-cam-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.16);
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    #captureCanvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1-NJI SAHYPA: AK WE GÖK -->
+  <div id="page1">
+    <div class="header">
+      <h1>Kamera Markasyny Saýla</h1>
+      <p>10 sany markadan birini saýlap BAŞLA basyň</p>
+    </div>
+
+    <div class="brand-grid" id="brandGrid"></div>
+
+    <div class="start-container">
+      <button id="startBtn" disabled>START (BAŞLA)</button>
+    </div>
+  </div>
+
+  <!-- 2-NJI SAHYPA: HAKYKY KAMERA -->
+  <div id="page2">
+    <div class="cam-top-bar">
+      <button class="icon-btn" id="backBtn">← Yza</button>
+      <div class="brand-badge" id="activeBrandBadge">BRAND</div>
+      <div style="display:flex; gap:5px;">
+        <button class="icon-btn" id="stabBtn" title="Titreme ýok">Akyjy</button>
+        <button class="icon-btn" id="gridBtn" title="Ýerbe-ýer">Tor</button>
+        <button class="icon-btn" id="threeDBtn" title="3D effekt">3D</button>
+      </div>
+    </div>
+
+    <div id="recBadge">● REC 00:00</div>
+
+    <div class="viewfinder" id="viewfinder">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <div class="grid-overlay" id="gridOverlay">
+        <div class="grid-line-h1"></div>
+        <div class="grid-line-h2"></div>
+        <div class="grid-line-v1"></div>
+        <div class="grid-line-v2"></div>
+      </div>
+
+      <div id="camFallback">
+        <p id="fallbackMsg">Hakyky kamerany açmak üçin rugsat beriň.</p>
+        <button id="retryCamBtn">Kamerany Gaýtadan Aç</button>
+      </div>
+    </div>
+
+    <div class="cam-bottom-panel">
+      <div class="zoom-row" id="zoomRow"></div>
+
+      <div class="filter-scroll-container">
+        <div class="filter-row" id="filterRow"></div>
+      </div>
+
+      <div class="mode-row">
+        <button class="mode-btn active" id="photoModeBtn">SURAT</button>
+        <button class="mode-btn" id="videoModeBtn">WIDEO</button>
+      </div>
+
+      <div class="shutter-row">
+        <div class="thumb-preview" id="thumbPreview">Foto</div>
+        <div class="shutter-outer" id="shutterBtn">
+          <div class="shutter-inner"></div>
+        </div>
+        <button class="switch-cam-btn" id="switchCamBtn" title="Öň/Yz kamera">🔄</button>
+      </div>
+    </div>
+
+    <canvas id="captureCanvas"></canvas>
+  </div>
+
+  <script>
+    const brands = [
+      {
+        id: "iphone", name: "iPhone 16 Pro", sub: "1x - 5x • Natural",
+        zooms: [1, 2, 3, 5],
+        filters: [
+          { name: "Asyl", css: "none" },
+          { name: "Rich Contrast", css: "contrast(1.22) saturate(1.1)" },
+          { name: "Warm Gold", css: "sepia(0.18) saturate(1.25) brightness(1.04)" },
+          { name: "Cool Blue", css: "hue-rotate(15deg) saturate(1.05) contrast(1.08)" },
+          { name: "Noir", css: "grayscale(1) contrast(1.35)" }
+        ]
+      },
+      {
+        id: "samsung", name: "Samsung S25 Ultra", sub: "1x - 10x • Vivid",
+        zooms: [1, 3, 5, 10],
+        filters: [
+          { name: "Asyl", css: "none" },
+          { name: "Vivid Pop", css: "saturate(1.45) contrast(1.15)" },
+          { name: "Night Bright", css: "brightness(1.25) contrast(1.1)" },
+          { name: "Warm Sunset", css: "sepia(0.28) saturate(1.35)" },
+          { name: "B&W Classic", css: "grayscale(1) contrast(1.2)" }
+        ]
+      },
+      {
+        id: "xiaomi", name: "Xiaomi 15 Ultra", sub: "1x - 10x • Leica",
+        zooms: [1, 2, 5, 10],
+        filters: [
+          { name: "Leica Vibrant", css: "saturate(1.3) contrast(1.18)" },
+          { name: "Leica Auth", css: "contrast(1.25) saturate(0.92) brightness(0.96)" },
+          { name: "Leica B&W HC", css: "grayscale(1) contrast(1.55)" },
+          { name: "Cinema", css: "sepia(0.2) contrast(1.15) hue-rotate(-8deg)" }
+        ]
+      },
+      {
+        id: "sony", name: "Sony Alpha A7", sub: "1x - 8x • Pro S-Log",
+        zooms: [1, 2, 4, 8],
+        filters: [
+          { name: "Standard", css: "none" },
+          { name: "S-Log Flat", css: "contrast(0.85) saturate(0.75) brightness(1.08)" },
+          { name: "FL Film", css: "contrast(1.2) saturate(0.88) sepia(0.12)" },
+          { name: "VV2 Clear", css: "saturate(1.25) contrast(1.12)" }
+        ]
+      },
+      {
+        id: "canon", name: "Canon EOS R5", sub: "1x - 6x • Soft Skin",
+        zooms: [1, 2, 4, 6],
+        filters: [
+          { name: "Auto Skin", css: "brightness(1.06) saturate(1.08) contrast(1.04)" },
+          { name: "Portrait", css: "brightness(1.08) sepia(0.1) saturate(1.1)" },
+          { name: "Landscape", css: "saturate(1.35) contrast(1.16)" },
+          { name: "Mono", css: "grayscale(1) contrast(1.18)" }
+        ]
+      },
+      {
+        id: "nikon", name: "Nikon Z8", sub: "1x - 8x • Crisp",
+        zooms: [1, 2, 4, 8],
+        filters: [
+          { name: "Neutral", css: "none" },
+          { name: "Sharpened", css: "contrast(1.28) brightness(1.02)" },
+          { name: "Deep Tone", css: "contrast(1.2) brightness(0.95) saturate(1.15)" },
+          { name: "Carbon B&W", css: "grayscale(1) contrast(1.4)" }
+        ]
+      },
+      {
+        id: "pixel", name: "Google Pixel 9 Pro", sub: "1x - 5x • Real Tone",
+        zooms: [1, 2, 3, 5],
+        filters: [
+          { name: "Real Tone", css: "contrast(1.08) saturate(1.05)" },
+          { name: "HDR+ Boost", css: "contrast(1.25) brightness(1.05) saturate(1.18)" },
+          { name: "Vista", css: "hue-rotate(-10deg) saturate(1.2)" },
+          { name: "Eiffel", css: "grayscale(1) contrast(1.12) brightness(1.05)" }
+        ]
+      },
+      {
+        id: "fuji", name: "Fujifilm X-T5", sub: "1x - 5x • Film Sim",
+        zooms: [1, 2, 3, 5],
+        filters: [
+          { name: "Provia", css: "saturate(1.1) contrast(1.05)" },
+          { name: "Velvia", css: "saturate(1.5) contrast(1.25)" },
+          { name: "Classic Chrome", css: "saturate(0.75) contrast(1.18) sepia(0.14)" },
+          { name: "Acros", css: "grayscale(1) contrast(1.32)" }
+        ]
+      },
+      {
+        id: "leica", name: "Leica M11", sub: "1x - 4x • Art Range",
+        zooms: [1, 1.5, 2, 4],
+        filters: [
+          { name: "M11 Color", css: "contrast(1.18) saturate(1.05)" },
+          { name: "Monochrom", css: "grayscale(1) contrast(1.45)" },
+          { name: "Eternal", css: "sepia(0.22) contrast(1.14) brightness(0.97)" },
+          { name: "Soft Glow", css: "brightness(1.1) contrast(0.95)" }
+        ]
+      },
+      {
+        id: "gopro", name: "GoPro Hero 13", sub: "1x - 3x • Action",
+        zooms: [1, 1.5, 2, 3],
+        filters: [
+          { name: "Action", css: "saturate(1.35) contrast(1.2)" },
+          { name: "HyperSmooth", css: "contrast(1.15) brightness(1.04)" },
+          { name: "Aqua", css: "hue-rotate(25deg) saturate(1.3)" },
+          { name: "Flat Pro", css: "contrast(0.9) saturate(0.85)" }
+        ]
+      }
+    ];
+
+    let selectedBrand = null;
+    let currentStream = null;
+    let facingMode = "environment";
+    let currentZoom = 1;
+    let currentFilterCss = "none";
+    let isVideoMode = false;
+    let isRecording = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recTimer = null;
+    let recSeconds = 0;
+
+    const page1 = document.getElementById("page1");
+    const page2 = document.getElementById("page2");
+    const brandGrid = document.getElementById("brandGrid");
+    const startBtn = document.getElementById("startBtn");
+    const backBtn = document.getElementById("backBtn");
+    const activeBrandBadge = document.getElementById("activeBrandBadge");
+    const videoEl = document.getElementById("cameraVideo");
+    const camFallback = document.getElementById("camFallback");
+    const retryCamBtn = document.getElementById("retryCamBtn");
+    const zoomRow = document.getElementById("zoomRow");
+    const filterRow = document.getElementById("filterRow");
+    const photoModeBtn = document.getElementById("photoModeBtn");
+    const videoModeBtn = document.getElementById("videoModeBtn");
+    const shutterBtn = document.getElementById("shutterBtn");
+    const switchCamBtn = document.getElementById("switchCamBtn");
+    const gridBtn = document.getElementById("gridBtn");
+    const gridOverlay = document.getElementById("gridOverlay");
+    const threeDBtn = document.getElementById("threeDBtn");
+    const viewfinder = document.getElementById("viewfinder");
+    const stabBtn = document.getElementById("stabBtn");
+    const thumbPreview = document.getElementById("thumbPreview");
+    const captureCanvas = document.getElementById("captureCanvas");
+    const recBadge = document.getElementById("recBadge");
+
+    brands.forEach(b => {
+      const btn = document.createElement("button");
+      btn.className = "brand-btn";
+      btn.innerHTML = `<span class="brand-name">${b.name}</span><span class="brand-sub">${b.sub}</span>`;
+      btn.onclick = () => {
+        document.querySelectorAll(".brand-btn").forEach(el => el.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedBrand = b;
+        startBtn.disabled = false;
+      };
+      brandGrid.appendChild(btn);
+    });
+
+    startBtn.onclick = () => {
+      if (!selectedBrand) return;
+      page1.style.display = "none";
+      page2.style.display = "flex";
+      activeBrandBadge.textContent = selectedBrand.name;
+      setupBrandUI(selectedBrand);
+      startCamera();
+    };
+
+    backBtn.onclick = () => {
+      stopCamera();
+      page2.style.display = "none";
+      page1.style.display = "flex";
+    };
+
+    async function startCamera() {
+      stopCamera();
+      camFallback.style.display = "none";
+      try {
+        const constraints = {
+          video: {
+            facingMode: { ideal: facingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: isVideoMode
+        };
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        videoEl.srcObject = currentStream;
+        await videoEl.play();
+      } catch (err) {
+        console.error("Kamera ýalňyşlygy:", err);
+        camFallback.style.display = "flex";
+        document.getElementById("fallbackMsg").textContent =
+          "Kamera açylmady. Brauzeriňizden kamera rugsadyny beriň (HTTPS gerek bolup biler).";
+      }
+    }
+
+    function stopCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+        currentStream = null;
+      }
+    }
+
+    retryCamBtn.onclick = startCamera;
+
+    function setupBrandUI(brand) {
+      zoomRow.innerHTML = "";
+      currentZoom = 1;
+      applyTransform();
+      brand.zooms.forEach((z, idx) => {
+        const zBtn = document.createElement("button");
+        zBtn.className = "zoom-btn" + (idx === 0 ? " active" : "");
+        zBtn.textContent = z + "x";
+        zBtn.onclick = () => {
+          document.querySelectorAll(".zoom-btn").forEach(el => el.classList.remove("active"));
+          zBtn.classList.add("active");
+          currentZoom = z;
+          applyTransform();
+        };
+        zoomRow.appendChild(zBtn);
+      });
+
+      filterRow.innerHTML = "";
+      currentFilterCss = brand.filters[0].css;
+      videoEl.style.filter = currentFilterCss;
+      brand.filters.forEach((f, idx) => {
+        const fBtn = document.createElement("button");
+        fBtn.className = "filter-chip" + (idx === 0 ? " active" : "");
+        fBtn.textContent = f.name;
+        fBtn.onclick = () => {
+          document.querySelectorAll(".filter-chip").forEach(el => el.classList.remove("active"));
+          fBtn.classList.add("active");
+          currentFilterCss = f.css;
+          videoEl.style.filter = currentFilterCss;
+        };
+        filterRow.appendChild(fBtn);
+      });
+    }
+
+    function applyTransform() {
+      videoEl.style.transform = `scale(${currentZoom})`;
+    }
+
+    gridBtn.onclick = () => {
+      gridBtn.classList.toggle("active");
+      gridOverlay.classList.toggle("show");
+    };
+
+    threeDBtn.onclick = () => {
+      threeDBtn.classList.toggle("active");
+      viewfinder.classList.toggle("mode-3d");
+    };
+
+    stabBtn.onclick = () => {
+      stabBtn.classList.toggle("active");
+      videoEl.style.transition = stabBtn.classList.contains("active")
+        ? "transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s ease"
+        : "transform 0.1s ease-out, filter 0.2s ease";
+    };
+
+    switchCamBtn.onclick = () => {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      startCamera();
+    };
+
+    photoModeBtn.onclick = () => {
+      if (isRecording) return;
+      isVideoMode = false;
+      photoModeBtn.classList.add("active");
+      videoModeBtn.classList.remove("active");
+      shutterBtn.classList.remove("video-mode");
+    };
+
+    videoModeBtn.onclick = () => {
+      isVideoMode = true;
+      videoModeBtn.classList.add("active");
+      photoModeBtn.classList.remove("active");
+      shutterBtn.classList.add("video-mode");
+    };
+
+    shutterBtn.onclick = () => {
+      if (!currentStream) return;
+
+      if (!isVideoMode) {
+        const w = videoEl.videoWidth || 1280;
+        const h = videoEl.videoHeight || 720;
+        captureCanvas.width = w;
+        captureCanvas.height = h;
+        const ctx = captureCanvas.getContext("2d");
+        ctx.filter = currentFilterCss;
+        const sw = w / currentZoom;
+        const sh = h / currentZoom;
+        const sx = (w - sw) / 2;
+        const sy = (h - sh) / 2;
+        ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, w, h);
+
+        const dataUrl = captureCanvas.toDataURL("image/jpeg", 0.92);
+        thumbPreview.innerHTML = `<img src="${dataUrl}" alt="Foto">`;
+
+        videoEl.style.opacity = "0.3";
+        setTimeout(() => (videoEl.style.opacity = "1"), 120);
+      } else {
+        if (!isRecording) {
+          startRecording();
+        } else {
+          stopRecording();
+        }
+      }
+    };
+
+    function startRecording() {
+      recordedChunks = [];
+      try {
+        mediaRecorder = new MediaRecorder(currentStream);
+      } catch (e) {
+        alert("Bu brauzerde wideo ýazmak goldanmaýar.");
+        return;
+      }
+      mediaRecorder.ondataavailable = e => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${selectedBrand ? selectedBrand.id : "cam"}_video.webm`;
+        a.click();
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      shutterBtn.classList.add("recording");
+      recBadge.style.display = "block";
+      recSeconds = 0;
+      recTimer = setInterval(() => {
+        recSeconds++;
+        const m = String(Math.floor(recSeconds / 60)).padStart(2, "0");
+        const s = String(recSeconds % 60).padStart(2, "0");
+        recBadge.textContent = `● REC ${m}:${s}`;
+      }, 1000);
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && isRecording) {
+        mediaRecorder.stop();
+      }
+      isRecording = false;
+      shutterBtn.classList.remove("recording");
+      recBadge.style.display = "none";
+      clearInterval(recTimer);
+    }
+  </script>
+</body>
+</html>
